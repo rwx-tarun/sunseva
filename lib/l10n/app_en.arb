@@ -1,0 +1,167 @@
+{
+  "@@locale": "en",
+  "appName": "SunSeva",
+  "loginTitle": "Solar trouble?\nWe’ll sort it.",
+  "loginBody": "Report a problem in a minute and follow it until it’s fixed.",
+  "continueGoogle": "Continue with Google",
+  "demoCustomer": "Try as customer",
+  "demoAdmin": "Try as admin",
+  "demoNote": "Demo with sample data. Nothing is saved.",
+  "signInFailed": "Couldn’t sign in. Check your internet and try again.",
+  "privacy": "Privacy policy",
+  "terms": "Terms",
+  "setupTitle": "A few details first",
+  "setupBody": "We use these to call you and find your home.",
+  "name": "Full name",
+  "phone": "Mobile number",
+  "address": "Address",
+  "nameError": "Enter your name",
+  "phoneError": "Enter a 10-digit mobile number",
+  "addressError": "Enter your address",
+  "save": "Save",
+  "saved": "Saved",
+  "saveFailed": "Couldn’t save. Check your internet and try again.",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "heroQuestion": "Is your solar working well?",
+  "raise": "Raise a complaint",
+  "tabHome": "Home",
+  "tabComplaints": "Complaints",
+  "tabProfile": "Profile",
+  "tabOverview": "Overview",
+  "activeNow": "Being looked into",
+  "nothingActive": "Nothing pending",
+  "nothingActiveBody": "Complaints you raise will show their progress here.",
+  "call": "Call",
+  "whatsapp": "WhatsApp",
+  "directions": "Map",
+  "cantOpen": "No app on this phone can open that.",
+  "noComplaints": "No complaints yet",
+  "noComplaintsBody": "If something isn’t right with your system, tell us here.",
+  "loadFailed": "Couldn’t load this",
+  "loadFailedBody": "Check your internet, then try again.",
+  "tryAgain": "Try again",
+  "stepProblem": "What’s wrong?",
+  "stepDetails": "Tell us more",
+  "stepVisit": "When can we visit?",
+  "describe": "Describe the problem",
+  "describeHint": "What do you see, and since when?",
+  "describeError": "Write at least a few words",
+  "howUrgent": "How urgent is it?",
+  "pickDay": "Day",
+  "pickTime": "Time",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "visitAt": "We’ll visit at",
+  "next": "Next",
+  "back": "Back",
+  "submit": "Submit complaint",
+  "submitFailed": "Couldn’t send your complaint. Check your internet and try again.",
+  "limitTitle": "You’ve reached the limit",
+  "sentTitle": "Complaint sent",
+  "sentBody": "Your ticket number is",
+  "viewComplaint": "View complaint",
+  "done": "Done",
+  "discardTitle": "Discard this complaint?",
+  "discardBody": "What you’ve written will be lost.",
+  "discard": "Discard",
+  "keepWriting": "Keep writing",
+  "progress": "Progress",
+  "visit": "Preferred visit",
+  "priority": "Priority",
+  "raisedOn": "Raised",
+  "customer": "Customer",
+  "reopen": "Reopen complaint",
+  "reopenHint": "What’s still not working?",
+  "updateStatus": "Update status",
+  "moveTo": "Move to",
+  "noteCustomer": "Message to customer (optional)",
+  "rejectWhy": "Reason",
+  "internalNotes": "Internal notes",
+  "internalOnly": "Only admins can see these.",
+  "addNote": "Add a note",
+  "statusUpdated": "Status updated",
+  "reopened": "Complaint reopened",
+  "needsAttention": "Needs attention",
+  "allClear": "All clear",
+  "allClearBody": "No complaint is waiting on you.",
+  "resolvedToday": "Resolved today",
+  "highPriority": "High priority",
+  "search": "Ticket, name or mobile",
+  "all": "All",
+  "noResults": "No matches",
+  "noResultsBody": "Try another word or filter. A full ticket number also finds older complaints.",
+  "language": "Language",
+  "editProfile": "Edit details",
+  "signOut": "Sign out",
+  "adminBadge": "Admin",
+  "maintenanceTitle": "Back shortly",
+  "maintenanceBody": "We’re doing some maintenance. Please check again in a while.",
+  "updateTitle": "Time to update",
+  "updateBody": "This version no longer works. Update to keep going.",
+  "updateNow": "Update now",
+  "notConnectedTitle": "Firebase isn’t connected yet",
+  "notConnectedBody": "Run flutterfire configure in the project, then start the app again. Until then, you can look around with sample data.",
+  "openDemo": "Open the demo",
+  "justNow": "Just now",
+  "greetingName": "{greeting}, {name}",
+  "@greetingName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "limitBody": "You can have {n} complaints open at once. Once one is resolved, you can raise another.",
+  "@limitBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reopenBody": "Not fixed? You can reopen this within {n} days of it being resolved.",
+  "@reopenBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{n} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{n} hr ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stepOf": "Step {a} of {b}",
+  "@stepOf": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "translate": "See in English",
+  "hideTranslation": "Hide translation",
+  "translating": "Translating. The first time takes longer.",
+  "translatedBy": "Translated by Google",
+  "translateFailed": "Couldn’t translate. Check your internet and try again."
+}

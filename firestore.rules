@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function email() {
+      return request.auth.token.email.lower();
+    }
+
+    // To make someone an admin, add admins/{their gmail, lowercase} with
+    // active: true in the Firebase console. Nothing in the app can write it.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(email()))
+        && get(/databases/$(database)/documents/admins/$(email())).data.active == true;
+    }
+
+    function shortText(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    match /admins/{id} {
+      allow get: if signedIn() && id == email();
+    }
+
+    // Public settings. Never put secrets here.
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /statuses/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /priorities/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /timeSlots/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /rejectionReasons/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    function validProfile(p) {
+      return shortText(p.name, 80)
+        && p.phone is string && p.phone.matches('[6-9][0-9]{9}')
+        && shortText(p.address, 300)
+        && shortText(p.lang, 5);
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'address', 'lang', 'email', 'updatedAt'])
+        && validProfile(request.resource.data);
+    }
+
+    // The counter only moves by one, and only together with a new complaint.
+    match /counters/complaints {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.last == 1001
+        && counterMatchesNewComplaint();
+      allow update: if signedIn()
+        && request.resource.data.last == resource.data.last + 1
+        && counterMatchesNewComplaint();
+
+      function counterMatchesNewComplaint() {
+        let path = /databases/$(database)/documents/complaints/$(request.resource.data.complaintId);
+        return request.resource.data.keys().hasOnly(['last', 'complaintId'])
+          && !exists(path)
+          && getAfter(path).data.number == request.resource.data.last;
+      }
+    }
+
+    match /complaints/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if signedIn() && validNewComplaint();
+
+      allow update: if (isAdmin() && validAdminUpdate())
+        || (signedIn() && resource.data.uid == request.auth.uid && validReopen());
+
+      function validNewComplaint() {
+        let d = request.resource.data;
+        let counter = getAfter(/databases/$(database)/documents/counters/complaints).data;
+        return d.keys().hasOnly(['number', 'uid', 'customer', 'category', 'priority', 'slot',
+            'visitDate', 'description', 'status', 'createdAt', 'updatedAt', 'timeline'])
+          && d.uid == request.auth.uid
+          && d.number == counter.last
+          && counter.complaintId == id
+          && validProfile(d.customer)
+          && d.customer.keys().hasOnly(['name', 'phone', 'address', 'lang'])
+          && shortText(d.category, 60)
+          && shortText(d.priority, 60)
+          && shortText(d.slot, 60)
+          && d.visitDate is timestamp
+          && shortText(d.description, 1000)
+          && d.status == 'open'
+          && d.createdAt == request.time
+          && d.updatedAt == request.time
+          && d.timeline.size() == 1
+          && validCustomerEvent(d.timeline[0]);
+      }
+
+      function validCustomerEvent(e) {
+        return e.keys().hasOnly(['status', 'at', 'note', 'byAdmin'])
+          && e.status == 'open'
+          && e.byAdmin == false
+          && e.at is timestamp
+          && shortText(e.note, 500);
+      }
+
+      // Everything already in the timeline has to stay as it was.
+      function addsOneEvent() {
+        let before = resource.data.timeline;
+        let after = request.resource.data.timeline;
+        return after.size() == before.size() + 1
+          && after[0:before.size()] == before;
+      }
+
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      function validAdminUpdate() {
+        return changed().hasOnly(['status', 'updatedAt', 'resolvedAt', 'rejectionReason', 'timeline'])
+          && request.resource.data.status in ['open', 'in_progress', 'resolved', 'closed', 'rejected']
+          && request.resource.data.updatedAt == request.time
+          && addsOneEvent();
+      }
+
+      function reopenAllowed() {
+        let rules = /databases/$(database)/documents/config/rules;
+        let features = /databases/$(database)/documents/config/features;
+        let days = exists(rules) ? get(rules).data.get('reopenDays', 7) : 7;
+        let on = exists(features) ? get(features).data.get('reopen', true) : true;
+        return on && request.time < resource.data.resolvedAt + duration.value(days, 'd');
+      }
+
+      function validReopen() {
+        return changed().hasOnly(['status', 'updatedAt', 'timeline'])
+          && resource.data.status in ['resolved', 'closed']
+          && request.resource.data.status == 'open'
+          && request.resource.data.updatedAt == request.time
+          && addsOneEvent()
+          && validCustomerEvent(request.resource.data.timeline[resource.data.timeline.size()])
+          && reopenAllowed();
+      }
+
+      // Internal notes: customers can never read these.
+      match /notes/{note} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && shortText(request.resource.data.text, 1000)
+          && request.resource.data.at == request.time;
+      }
+    }
+  }
+}
